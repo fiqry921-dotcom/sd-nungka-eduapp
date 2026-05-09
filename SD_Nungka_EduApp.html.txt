@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SD Negeri Nungka - EduApp</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      min-height: 100vh;
+    }
+    .container { max-width: 1300px; margin: 0 auto; padding: 20px; }
+
+    .header {
+      text-align: center;
+      padding: 25px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .card {
+      background: rgba(255,255,255,0.15);
+      padding: 25px;
+      border-radius: 20px;
+      margin: 15px 0;
+      backdrop-filter: blur(12px);
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: none;
+    }
+    input, select, textarea { background: rgba(255,255,255,0.95); color: #333; }
+    button {
+      background: #4CAF50;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { transform: scale(1.05); }
+
+    .btn-danger { background: #f44336; }
+    .btn-warning { background: #ff9800; }
+    .btn-info { background: #2196F3; }
+
+    table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.4s; }
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+
+    .timer { font-size: 1.8em; font-weight: bold; color: #ffeb3b; text-align: center; margin: 15px 0; }
+    .soal-card { background: rgba(255,255,255,0.2); padding: 20px; border-radius: 15px; margin: 15px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage">
+      <div class="header">
+        <h1>🌟 SD NEGERI NUNGKA</h1>
+        <h2>EduApp Digital Interaktif</h2>
+      </div>
+      <div class="card" style="max-width:480px; margin:100px auto;">
+        <h3 style="text-align:center; margin-bottom:25px;">Silakan Login</h3>
+        
+        <button onclick="showLogin('guru')" style="background:#4CAF50; margin-bottom:10px;">🔑 Login Guru</button>
+        <button onclick="showLogin('siswa')" style="background:#2196F3;">👨‍🎓 Login Siswa</button>
+
+        <!-- Guru Login -->
+        <div id="guruLogin" style="display:none; margin-top:20px;">
+          <h4>Login Guru</h4>
+          <input type="text" id="guruUser" value="GuruQ" placeholder="Username">
+          <input type="password" id="guruPass" value="Guru123" placeholder="Password">
+          <button onclick="loginGuru()">Masuk sebagai Guru</button>
+        </div>
+
+        <!-- Siswa Login -->
+        <div id="siswaLogin" style="display:none; margin-top:20px;">
+          <h4>Login Siswa</h4>
+          <input type="text" id="namaSiswa" placeholder="Nama Lengkap Siswa">
+          <select id="kelasSiswa">
+            <option value="1">Kelas 1</option><option value="2">Kelas 2</option>
+            <option value="3">Kelas 3</option><option value="4">Kelas 4</option>
+            <option value="5">Kelas 5</option><option value="6">Kelas 6</option>
+          </select>
+          <input type="password" id="passSiswa" value="Nungka123" placeholder="Password">
+          <button onclick="loginSiswa()">Masuk sebagai Siswa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== GURU DASHBOARD ==================== -->
+    <div id="guruDashboard" class="tab-content">
+      <div class="header">
+        <h1>🧑‍🏫 Dashboard Guru - SD Negeri Nungka</h1>
+        <button onclick="logout()" class="btn-danger" style="width:auto; padding:10px 20px;">Logout</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+        <button onclick="showGuruTab(1)">📝 Kelola Soal</button>
+        <button onclick="showGuruTab(2)">📊 Input Nilai</button>
+        <button onclick="showGuruTab(3)">📋 Daftar Nilai</button>
+        <button onclick="showGuruTab(4)">🏆 Leaderboard</button>
+        <button onclick="showGuruTab(5)">🖨️ Cetak Rapor</button>
+      </div>
+
+      <!-- Tab 1: Kelola Soal -->
+      <div id="guruTab1" class="tab-content active">
+        <h2>Kelola Soal</h2>
+        <div class="card">
+          <select id="kelasSoal">1 2 3 4 5 6</select>
+          <select id="mapelSoal">
+            <option>Matematika</option><option>Bahasa Indonesia</option><option>IPAS</option>
+            <option>Kewarganegaraan</option><option>PAI</option><option>Bahasa Inggris</option>
+          </select>
+          <select id="semesterSoal"><option value="1">Semester 1</option><option value="2">Semester 2</option></select>
+          
+          <textarea id="pertanyaan" rows="3" placeholder="Pertanyaan..."></textarea>
+          <input id="pilihan" placeholder="Pilihan jawaban (pisah dengan ; )">
+          <input id="jawabanBenar" placeholder="Jawaban benar">
+          <button onclick="tambahSoal()">Tambah Soal</button>
+        </div>
+        <div id="daftarSoal"></div>
+      </div>
+
+      <!-- Tab 2: Input Nilai -->
+      <div id="guruTab2" class="tab-content">
+        <h2>Input Nilai Manual</h2>
+        <div class="card">
+          <input id="namaNilai" placeholder="Nama Siswa">
+          <input type="number" id="nilaiAngka" min="0" max="100" placeholder="Nilai (0-100)">
+          <select id="mapelNilai">
+            <option>Matematika</option><option>Bahasa Indonesia</option><option>IPAS</option>
+            <option>Kewarganegaraan</option><option>PAI</option><option>Bahasa Inggris</option>
+          </select>
+          <textarea id="catatanNilai" placeholder="Catatan (opsional)"></textarea>
+          <button onclick="simpanNilai()">Simpan Nilai</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Daftar Nilai -->
+      <div id="guruTab3" class="tab-content">
+        <h2>Daftar Nilai</h2>
+        <table id="tableNilai">
+          <thead><tr><th>Nama</th><th>Mapel</th><th>Nilai</th><th>Catatan</th><th>Aksi</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 4: Leaderboard -->
+      <div id="guruTab4" class="tab-content">
+        <h2>🏆 Leaderboard Keseluruhan</h2>
+        <table id="tableLeaderboard">
+          <thead><tr><th>Rank</th><th>Nama Siswa</th><th>Rata-rata Nilai</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 5: Cetak Rapor -->
+      <div id="guruTab5" class="tab-content">
+        <h2>🖨️ Cetak Rapor Siswa</h2>
+        <div class="card">
+          <input type="text" id="cariRapor" placeholder="Cari nama siswa..." onkeyup="loadRapor()">
+          <div id="raporContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SISWA DASHBOARD ==================== -->
+    <div id="siswaDashboard" class="tab-content" style="background: linear-gradient(135deg, #ff9a9e, #fad0c4); color:#333;">
+      <div class="header" style="background:rgba(0,0,0,0.1); color:#333;">
+        <h1 id="welcomeSiswa"></h1>
+        <button onclick="logout()" class="btn-danger" style="width:auto;">Logout</button>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:20px;">
+        <button onclick="showSiswaTab(1)">📚 Kerjakan Soal</button>
+        <button onclick="showSiswaTab(2)">🏆 Leaderboard Kelas</button>
+      </div>
+
+      <div id="siswaTab1" class="tab-content active">
+        <h2>Pilih Mata Pelajaran</h2>
+        <select id="mapelSiswa" onchange="loadSoalSiswa()"></select>
+        <select id="semesterSiswa" onchange="loadSoalSiswa()">
+          <option value="1">Semester 1</option><option value="2">Semester 2</option>
+        </select>
+        <div id="quizContainer"></div>
+      </div>
+
+      <div id="siswaTab2" class="tab-content">
+        <h2>🏆 Leaderboard Kelas <span id="kelasSiswaLB"></span></h2>
+        <table id="tableLBsiswa"><thead><tr><th>Rank</th><th>Nama</th><th>Rata-rata</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let currentSiswa = { nama: "", kelas: 0 };
+    let questions = {};
+    let scores = [];
+    let timerInterval;
+
+    function initData() {
+      const saved = localStorage.getItem('nungkaEduApp');
+      if (saved) {
+        const data = JSON.parse(saved);
+        questions = data.questions || {};
+        scores = data.scores || [];
+      } else {
+        for (let k = 1; k <= 6; k++) {
+          ["Matematika", "Bahasa Indonesia", "IPAS", "Kewarganegaraan", "PAI", "Bahasa Inggris"].forEach(m => {
+            [1,2].forEach(s => {
+              const key = `${k}-${m}-${s}`;
+              questions[key] = [];
+            });
+          });
+        }
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem('nungkaEduApp', JSON.stringify({questions, scores}));
+    }
+
+    function showLogin(type) {
+      document.getElementById('guruLogin').style.display = type === 'guru' ? 'block' : 'none';
+      document.getElementById('siswaLogin').style.display = type === 'siswa' ? 'block' : 'none';
+    }
+
+    function loginGuru() {
+      if (document.getElementById('guruUser').value === "GuruQ" && document.getElementById('guruPass').value === "Guru123") {
+        currentUser = "guru";
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('guruDashboard').classList.add('active');
+        showGuruTab(1);
+      } else alert("Username atau Password Guru salah!");
+    }
+
+    function loginSiswa() {
+      const nama = document.getElementById('namaSiswa').value.trim();
+      if (nama && document.getElementById('passSiswa').value === "Nungka123") {
+        currentUser = "siswa";
+        currentSiswa = { nama, kelas: parseInt(document.getElementById('kelasSiswa').value) };
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('siswaDashboard').classList.add('active');
+        document.getElementById('welcomeSiswa').innerHTML = `Halo, <b>${nama}</b>! 👋<br>Kelas ${currentSiswa.kelas}`;
+        document.getElementById('kelasSiswaLB').textContent = currentSiswa.kelas;
+        loadMapelOptions();
+        showSiswaTab(1);
+      } else alert("Nama tidak boleh kosong atau password salah!");
+    }
+
+    function logout() { location.reload(); }
+
+    function showGuruTab(n) {
+      document.querySelectorAll('#guruDashboard .tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById(`guruTab${n}`).classList.add('active');
+      if (n === 3) loadDaftarNilai();
+      if (n === 4) loadLeaderboard();
+      if (n === 5) loadRapor();
+    }
+
+    function loadMapelOptions() {
+      const select = document.getElementById('mapelSiswa');
+      select.innerHTML = '';
+      ["Matematika", "Bahasa Indonesia", "IPAS", "Kewarganegaraan", "PAI", "Bahasa Inggris"].forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        select.appendChild(opt);
+      });
+    }
+
+    function tambahSoal() {
+      const kelas = document.getElementById('kelasSoal').value;
+      const mapel = document.getElementById('mapelSoal').value;
+      const semester = document.getElementById('semesterSoal').value;
+      const key = `${kelas}-${mapel}-${semester}`;
+
+      const pertanyaan = document.getElementById('pertanyaan').value.trim();
+      const pilihan = document.getElementById('pilihan').value.split(';').map(p => p.trim()).filter(p => p);
+      const jawaban = document.getElementById('jawabanBenar').value.trim();
+
+      if (!pertanyaan || pilihan.length < 2 || !jawaban) {
+        alert("Isi semua field dengan benar!");
+        return;
+      }
+
+      if (!questions[key]) questions[key] = [];
+      questions[key].push({ pertanyaan, pilihan, jawaban });
+
+      saveData();
+      alert("✅ Soal berhasil ditambahkan!");
+      clearForm();
+      loadDaftarSoal(kelas, mapel, semester);
+    }
+
+    function clearForm() {
+      document.getElementById('pertanyaan').value = '';
+      document.getElementById('pilihan').value = '';
+      document.getElementById('jawabanBenar').value = '';
+    }
+
+    function loadDaftarSoal(kelas, mapel, semester) {
+      const key = `${kelas}-${mapel}-${semester}`;
+      const container = document.getElementById('daftarSoal');
+      let html = `<h3>Soal ${mapel} Kelas ${kelas} Semester ${semester}</h3>`;
+
+      if (questions[key] && questions[key].length > 0) {
+        questions[key].forEach((soal, i) => {
+          html += `
+            <div class="card">
+              <strong>Soal ${i+1}:</strong> ${soal.pertanyaan}<br>
+              <small>Pilihan: ${soal.pilihan.join(', ')}</small><br>
+              <small><b>Jawaban: ${soal.jawaban}</b></small><br>
+              <button class="btn-warning" onclick="editSoal('${key}', ${i})">Edit</button>
+              <button class="btn-danger" onclick="hapusSoal('${key}', ${i})">Hapus</button>
+            </div>`;
+        });
+      } else {
+        html += "<p>Belum ada soal.</p>";
+      }
+      container.innerHTML = html;
+    }
+
+    function editSoal(key, index) {
+      const soal = questions[key][index];
+      document.getElementById('pertanyaan').value = soal.pertanyaan;
+      document.getElementById('pilihan').value = soal.pilihan.join('; ');
+      document.getElementById('jawabanBenar').value = soal.jawaban;
+      hapusSoal(key, index);
+    }
+
+    function hapusSoal(key, index) {
+      if (confirm("Hapus soal ini?")) {
+        questions[key].splice(index, 1);
+        saveData();
+        const [kelas, mapel, semester] = key.split('-');
+        loadDaftarSoal(kelas, mapel, semester);
+      }
+    }
+
+    function simpanNilai() {
+      const nama = document.getElementById('namaNilai').value.trim();
+      const nilai = parseInt(document.getElementById('nilaiAngka').value);
+      const mapel = document.getElementById('mapelNilai').value;
+      const catatan = document.getElementById('catatanNilai').value;
+
+      if (!nama || isNaN(nilai)) {
+        alert("Nama dan nilai harus diisi!");
+        return;
+      }
+
+      scores.push({ nama, nilai, mapel, catatan: catatan || "-", tanggal: new Date().toLocaleDateString('id-ID') });
+      saveData();
+      alert("Nilai berhasil disimpan!");
+    }
+
+    function loadDaftarNilai() {
+      const tbody = document.querySelector('#tableNilai tbody');
+      tbody.innerHTML = '';
+      scores.forEach((s, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${s.nama}</td>
+          <td>${s.mapel}</td>
+          <td>${s.nilai}</td>
+          <td>${s.catatan}</td>
+          <td><button class="btn-danger" onclick="hapusNilai(${i})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function hapusNilai(i) {
+      if (confirm("Hapus nilai ini?")) {
+        scores.splice(i, 1);
+        saveData();
+        loadDaftarNilai();
+      }
+    }
+
+    function loadLeaderboard() {
+      const map = {};
+      scores.forEach(s => {
+        if (!map[s.nama]) map[s.nama] = [];
+        map[s.nama].push(s.nilai);
+      });
+
+      const arr = Object.keys(map).map(nama => ({
+        nama,
+        rata: (map[nama].reduce((a,b)=>a+b,0) / map[nama].length).toFixed(1)
+      })).sort((a,b) => b.rata - a.rata);
+
+      const tbody = document.querySelector('#tableLeaderboard tbody');
+      tbody.innerHTML = '';
+      arr.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td><td>${item.nama}</td><td>${item.rata}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function loadRapor() {
+      const search = document.getElementById('cariRapor').value.toLowerCase();
+      let html = '';
+      const filtered = scores.filter(s => s.nama.toLowerCase().includes(search));
+
+      const group = {};
+      filtered.forEach(s => {
+        if (!group[s.nama]) group[s.nama] = [];
+        group[s.nama].push(s);
+      });
+
+      for (let nama in group) {
+        const rata = (group[nama].reduce((a,s)=>a+s.nilai,0) / group[nama].length).toFixed(1);
+        html += `<div class="card"><h3>${nama}</h3><p>Rata-rata: <b>${rata}</b></p><button onclick="cetakRapor('${nama}')">Cetak Rapor</button></div>`;
+      }
+      document.getElementById('raporContainer').innerHTML = html || "<p>Tidak ada data.</p>";
+    }
+
+    function cetakRapor(nama) {
+      alert(`Rapor untuk ${nama} siap dicetak!\n\n(Silakan gunakan tombol print browser)`);
+      window.print();
+    }
+
+    // SISWA SECTION
+    function showSiswaTab(n) {
+      document.querySelectorAll('#siswaDashboard .tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById(`siswaTab${n}`).classList.add('active');
+      if (n === 2) loadLeaderboardSiswa();
+    }
+
+    function loadSoalSiswa() {
+      const mapel = document.getElementById('mapelSiswa').value;
+      const semester = document.getElementById('semesterSiswa').value;
+      const key = `${currentSiswa.kelas}-${mapel}-${semester}`;
+      const soals = questions[key] || [];
+
+      let html = `<h3>${mapel} - Semester ${semester}</h3>`;
+      if (soals.length === 0) {
+        html += "<p>Belum ada soal untuk mata pelajaran ini.</p>";
+      } else {
+        html += `<div class="timer" id="timer">⏳ Waktu: 30 detik</div>`;
+        soals.forEach((soal, i) => {
+          html += `<div class="soal-card"><strong>Soal ${i+1}:</strong> ${soal.pertanyaan}<br>`;
+          soal.pilihan.forEach(p => {
+            html += `<label><input type="radio" name="q${i}" value="${p}"> ${p}</label><br>`;
+          });
+          html += `</div>`;
+        });
+        html += `<button onclick="submitQuiz('${key}', ${soals.length})" style="background:#4CAF50;">Kirim Jawaban</button>`;
+      }
+      document.getElementById('quizContainer').innerHTML = html;
+    }
+
+    function submitQuiz(key, jumlah) {
+      clearInterval(timerInterval);
+      const soals = questions[key] || [];
+      let benar = 0;
+
+      for (let i = 0; i < jumlah; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && selected.value === soals[i].jawaban) benar++;
+      }
+
+      const nilai = Math.round((benar / jumlah) * 100);
+      scores.push({ nama: currentSiswa.nama, nilai, mapel: "Quiz", catatan: "Online", tanggal: new Date().toLocaleDateString('id-ID') });
+      saveData();
+      alert(`🎉 Quiz Selesai!\nNilai Anda: ${nilai} / 100`);
+    }
+
+    function loadLeaderboardSiswa() {
+      const map = {};
+      scores.forEach(s => {
+        if (!map[s.nama]) map[s.nama] = [];
+        map[s.nama].push(s.nilai);
+      });
+
+      const arr = Object.keys(map).map(nama => ({
+        nama, rata: (map[nama].reduce((a,b)=>a+b,0)/map[nama].length).toFixed(1)
+      })).sort((a,b) => b.rata - a.rata);
+
+      const tbody = document.querySelector('#tableLBsiswa tbody');
+      tbody.innerHTML = '';
+      arr.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td><td>${item.nama}</td><td>${item.rata}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Mulai Aplikasi
+    window.onload = () => {
+      initData();
+    };
+  </script>
+</body>
+</html>
